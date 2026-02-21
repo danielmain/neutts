@@ -4,17 +4,36 @@ from neutts import NeuTTS
 import torch
 
 
-def main(input_text, ref_audio_path, ref_text, backbone, output_path="output.wav"):
+def _default_torch_device():
+    if torch.backends.mps.is_available():
+        return "mps"
+    if torch.cuda.is_available():
+        return "cuda"
+    return "cpu"
+
+
+def main(
+    input_text,
+    ref_audio_path,
+    ref_text,
+    backbone,
+    output_path="output.wav",
+    backbone_device=None,
+    codec_device=None,
+):
     if not ref_audio_path or not ref_text:
         print("No reference audio or text provided.")
         return None
 
+    backbone_device = backbone_device or _default_torch_device()
+    codec_device = codec_device or _default_torch_device()
+
     # Initialize NeuTTS with the desired model and codec
     tts = NeuTTS(
         backbone_repo=backbone,
-        backbone_device="cpu",
+        backbone_device=backbone_device,
         codec_repo="neuphonic/neucodec",
-        codec_device="cpu",
+        codec_device=codec_device,
     )
 
     # Check if ref_text is a path if it is read it if not just return string
@@ -69,6 +88,18 @@ if __name__ == "__main__":
         default="neuphonic/neutts-nano",
         help="Huggingface repo containing the backbone checkpoint",
     )
+    parser.add_argument(
+        "--backbone_device",
+        type=str,
+        default=None,
+        help="Device for backbone model (cpu, mps, cuda). Defaults to best available.",
+    )
+    parser.add_argument(
+        "--codec_device",
+        type=str,
+        default=None,
+        help="Device for codec model (cpu, mps, cuda). Defaults to best available.",
+    )
     args = parser.parse_args()
     main(
         input_text=args.input_text,
@@ -76,4 +107,6 @@ if __name__ == "__main__":
         ref_text=args.ref_text,
         backbone=args.backbone,
         output_path=args.output_path,
+        backbone_device=args.backbone_device,
+        codec_device=args.codec_device,
     )

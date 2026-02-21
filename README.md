@@ -310,6 +310,25 @@ pre-commit install
 
 First, install the dev requirements:
 
+```bash
+# Recommended on macOS with Nix (installs all project + dev deps, including pyaudio)
+nix develop
+```
+
+On Linux, you can select acceleration backend:
+
+```bash
+# Auto-detect (default): cpu / cuda / rocm / mps
+nix develop
+
+# Force backend
+NEUTTS_ACCEL=cuda nix develop
+NEUTTS_ACCEL=rocm nix develop
+NEUTTS_ACCEL=cpu nix develop
+```
+
+Or without Nix:
+
 ```
 pip install -r requirements-dev.txt
 ```
